@@ -6,6 +6,7 @@ const app = express();
 app.use(express.urlencoded({extended: true}));
 app.use(express.json());
 
+// register routes
 app.use(require("./server/routes"));
 
 // server listens on port 8000
