@@ -1,0 +1,52 @@
+config:
+  target: "http://localhost:8000"
+  phases:
+    # Step 1: warm up WS clients
+    - name: "Connect 5000 WS clients"
+      duration: 30
+      arrivalRate: 200
+      arrivalCount: 5000
+
+    # Step 2: Start heavy POST load
+    - name: "2000 RPS POST load"
+      duration: 60
+      arrivalRate: 2000
+
+  http:
+    keepAlive: true
+    pool: 500
+    maxSockets: 500
+    timeout: 2
+
+  ws:
+    reconnect: true
+    perMessageDeflate: false
+
+  metrics:
+    # capture event loop delay
+    eventLoopDelay: true
+    # latency percentiles
+    percentiles:
+      - 95
+      - 99
+
+scenarios:
+  # WS scenario (5000 clients)
+  - name: "WebSocket clients"
+    engine: "ws"
+    flow:
+      - connect: "ws://localhost:8000/ws"
+      - think: 2
+      - loop:
+          - send: "ping"
+          - think: 1
+        count: 100
+
+  # HTTP POST scenario (2000 RPS)
+  - name: "POST request load"
+    weight: 5
+    flow:
+      - post:
+          url: "/publish"
+          json:
+            message: "sample"
