@@ -1,6 +1,6 @@
 const express = require("express");
 const http = require("http");
-const { WebSocketServer, WebSocket } = require("ws"); 
+const { WebSocketServer} = require("ws"); 
 
 const app = express();
 
@@ -16,7 +16,8 @@ const server = http.createServer(app);
 
 // create WebSocket server that doesn’t bind its own port
 const wss = new WebSocketServer({ noServer: true });
-const clients = new Set();
+
+const clients = require("./server/utils/webSocket/client");
 
 // handle upgrade requests for /ws
 server.on("upgrade", (req, socket, head) => {
@@ -35,23 +36,7 @@ wss.on("connection", (ws) => {
   ws.on("close", () => clients.delete(ws));
 });
 
-
-const inMemoryQueue = require("./server/utils/dataStructures/queue");
-
-// worker loop
-async function workerLoop() {
-  while (true) {
-    if (!inMemoryQueue.isEmpty()) {
-      const msg = inMemoryQueue.dequeue();
-      for (const client of clients) {
-        if (client.readyState === WebSocket.OPEN) {
-          client.send(msg);
-        }
-      }
-    }
-    await new Promise((r) => setTimeout(r, 1)); // avoid tight loop
-  }
-}
+const workerLoop = require("./server/utils/webSocket/worker");
 workerLoop();
 
 // IMPORTANT: listen with the same `server` object
