@@ -12,7 +12,9 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "event-loop-lag": "^1.4.0",
     "express": "^5.2.1",
+    "prom-client": "^15.1.3",
     "ws": "^8.18.3"
   },
   "devDependencies": {
