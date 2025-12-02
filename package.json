@@ -18,6 +18,7 @@
     "ws": "^8.18.3"
   },
   "devDependencies": {
+    "artillery": "^2.0.21",
     "nodemon": "^3.1.11"
   }
 }
